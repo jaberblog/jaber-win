@@ -11,6 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install unzip
+        shell: pwsh
+        run: choco install unzip -y --no-progress
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -18,7 +22,7 @@ jobs:
 
       - run: flutter config --enable-windows-desktop
 
-      # پوشه windows با این دستور ساخته می‌شود (فایل‌های lib و pubspec دست نمی‌خورند)
+      # پوشه windows با این دستور ساخته میشود (فایلهای lib و pubspec دست نمیخورند)
       - run: flutter create --platforms=windows --project-name nano_chat .
 
       - name: Window title
@@ -39,7 +43,7 @@ jobs:
           name: NanoChat-Portable
           path: NanoChat-Portable.zip
 
-      # نصب‌کننده تک‌فایل (اختیاری؛ اگر خطا بدهد بیلد اصلی خراب نمی‌شود)
+      # نصبکننده تکفایل (اختیاری؛ اگر خطا بدهد بیلد اصلی خراب نمیشود)
       - name: Installer (Inno Setup)
         continue-on-error: true
         shell: pwsh
