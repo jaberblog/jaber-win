@@ -1,0 +1,54 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter config --enable-windows-desktop
+
+      # پوشه windows با این دستور ساخته می‌شود (فایل‌های lib و pubspec دست نمی‌خورند)
+      - run: flutter create --platforms=windows --project-name nano_chat .
+
+      - name: Window title
+        shell: pwsh
+        run: |
+          $f = 'windows/runner/main.cpp'
+          (Get-Content $f) -replace 'L"nano_chat"', 'L"NanoChat"' | Set-Content $f
+
+      - run: flutter pub get
+      - run: flutter build windows --release
+
+      - name: Zip portable build
+        shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath NanoChat-Portable.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NanoChat-Portable
+          path: NanoChat-Portable.zip
+
+      # نصب‌کننده تک‌فایل (اختیاری؛ اگر خطا بدهد بیلد اصلی خراب نمی‌شود)
+      - name: Installer (Inno Setup)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NanoChat-Setup
+          path: installer_out/NanoChat-Setup.exe
+          if-no-files-found: ignore
