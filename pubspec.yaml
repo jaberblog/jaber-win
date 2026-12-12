@@ -1,0 +1,25 @@
+name: nano_chat
+description: NanoChat - دستیار هوش مصنوعی دسکتاپ با پشتیبانی از تصویر
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.3.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
+  http: ^1.2.0
+  path_provider: ^2.1.0
+  pasteboard: '>=0.2.0 <1.0.0'
+  flutter_markdown_plus: ^1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
